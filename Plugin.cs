@@ -13,7 +13,7 @@ public class CustomItemsPlugin : TerrariaPlugin
     public override string Name => "CustomItems";
     public override string Author => "Custom";
     public override string Description => "Crea y entrega items modificados en español";
-    public override Version Version => new(2, 1, 0);
+    public override Version Version => new(2, 1, 1);
 
     public CustomItemsPlugin(Main game) : base(game) { }
 
@@ -49,7 +49,7 @@ public class CustomItemsPlugin : TerrariaPlugin
             return;
         }
 
-        var players = TSPlayer.FindByNameOrID(args.Parameters[0]);
+        var players = TSPlayer.FindByNameOrID(args.Parameters);
         if (players.Count == 0)
         {
             args.Player.SendErrorMessage("Jugador no encontrado.");
@@ -61,7 +61,7 @@ public class CustomItemsPlugin : TerrariaPlugin
             return;
         }
 
-        SpawnModifiedItem(args.Player, players[0], args.Parameters, 1);
+        SpawnModifiedItem(args.Player, players, args.Parameters, 1);
     }
 
     private void SpawnModifiedItem(TSPlayer sender, TSPlayer target, List<string> parameters, int itemIndex)
@@ -74,11 +74,11 @@ public class CustomItemsPlugin : TerrariaPlugin
         }
         if (items.Count > 1)
         {
-            sender.SendMultipleMatchError(items.Select(i => $"{i.Name} ({i.netID})"));
+            sender.SendMultipleMatchError(items.Select(i => $"{i.Name} ({i.type})"));
             return;
         }
 
-        Item baseItem = items[0];
+        Item baseItem = items;
         int stack = 1;
 
         for (int i = itemIndex + 1; i < parameters.Count - 1; i += 2)
@@ -88,8 +88,8 @@ public class CustomItemsPlugin : TerrariaPlugin
                 stack = Math.Clamp(st, 1, baseItem.maxStack);
         }
 
-        int idx = Item.NewItem(new EntitySource_DebugCommand(), (int)target.X, (int)target.Y, baseItem.width, baseItem.height, baseItem.netID, stack, true, 0, true);
-        Item item = Main.item[idx];
+        int idx = Item.NewItem(new EntitySource_DebugCommand(), (int)target.X, (int)target.Y, baseItem.width, baseItem.height, baseItem.type, stack, true, 0, true);
+        Item item = Main.item[idx].inner;
 
         for (int i = itemIndex + 1; i < parameters.Count - 1; i += 2)
         {
